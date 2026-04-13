@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peptide Recommendation Quiz</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f5f0;
+      --surface: #ffffff;
+      --text: #1a1a1a;
+      --text-muted: #6b6b6b;
+      --accent: #1a5c3a;
+      --accent-light: #e8f5ee;
+      --accent-mid: #2d8a58;
+      --border: rgba(0,0,0,0.1);
+      --radius: 16px;
+      --shadow: 0 2px 16px rgba(0,0,0,0.07);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      max-width: 560px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+    }
+
+    .logo-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(28px, 5vw, 40px);
+      font-weight: 400;
+      line-height: 1.2;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 2rem;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1.75rem;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 4px;
+      background: #e8e4dc;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .progress-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .q-text {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1.35;
+      color: var(--text);
+      margin-bottom: 1.5rem;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 1.75rem;
+    }
+
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .opt:hover {
+      border-color: var(--accent-mid);
+      background: var(--accent-light);
+      transform: translateX(2px);
+    }
+
+    .opt.selected {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .opt-icon {
+      font-size: 20px;
+      width: 32px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 22px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s, opacity 0.15s;
+      border: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.35; cursor: default; transform: none; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1.5px solid var(--border);
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--bg); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+    .btn-primary:hover:not(:disabled) { background: #154d30; }
+
+    /* Results */
+    .results-intro {
+      text-align: center;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .results-intro h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 26px;
+      font-weight: 400;
+      margin-bottom: 0.5rem;
+    }
+
+    .results-intro p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .rec-card {
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      transition: border-color 0.15s;
+    }
+
+    .rec-card:first-of-type {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .rec-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .rec-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    .rec-card:first-of-type .rec-name { color: var(--accent); }
+
+    .rec-badge {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+      background: rgba(26, 92, 58, 0.12);
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .rec-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .results-footer {
+      margin-top: 1.5rem;
+      text-align: center;
+    }
+
+    .btn-restart {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .btn-restart:hover { color: var(--text); }
+
+    @media (max-width: 480px) {
+      .card { padding: 1.5rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span class="logo-dot"></span> Peptide Advisor</div>
+  <h1>Find the right peptides for your client</h1>
+  <p class="subtitle">Answer 10 quick questions to get personalized peptide recommendations based on goals, lifestyle, and health profile.</p>
+</header>
+
+<div class="card" id="quiz-card">
+  <div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:10%"></div></div>
+    <span class="progress-label" id="progress-label">1 / 10</span>
+  </div>
+  <div class="q-text" id="q-text"></div>
+  <div class="options" id="options"></div>
+  <div class="nav">
+    <button class="btn btn-ghost" id="back-btn" onclick="goBack()">← Back</button>
+    <button class="btn btn-primary" id="next-btn" onclick="goNext()">Next →</button>
+  </div>
+</div>
+
+<div class="card" id="results-card" style="display:none;"></div>
+
+<script>
+const questions = [
+  { q: "What is the person's primary goal?", opts: [
+    { icon: "💪", label: "Build muscle / improve body composition" },
+    { icon: "🏃", label: "Improve athletic performance & recovery" },
+    { icon: "🌿", label: "Anti-aging & longevity" },
+    { icon: "🩹", label: "Healing an injury or chronic pain" },
+    { icon: "😴", label: "Better sleep & stress recovery" },
+    { icon: "🧠", label: "Cognitive performance & mood" }
+  ]},
+  { q: "How would you describe their current fitness level?", opts: [
+    { icon: "🛋️", label: "Sedentary / minimal activity" },
+    { icon: "🚶", label: "Lightly active (walks, yoga, casual gym)" },
+    { icon: "🏋️", label: "Moderately active (3–4x/week training)" },
+    { icon: "🔥", label: "Highly active / serious athlete" }
+  ]},
+  { q: "What is their approximate age range?", opts: [
+    { icon: "🧑", label: "18–30" },
+    { icon: "🧑‍💼", label: "31–45" },
+    { icon: "🧓", label: "46–60" },
+    { icon: "👴", label: "60+" }
+  ]},
+  { q: "Are they dealing with any specific health concerns?", opts: [
+    { icon: "❤️", label: "Metabolic health (insulin sensitivity, weight)" },
+    { icon: "🦴", label: "Joint, tendon, or bone issues" },
+    { icon: "🩸", label: "Cardiovascular health" },
+    { icon: "🛡️", label: "Immune function" },
+    { icon: "🚫", label: "No specific concerns" }
+  ]},
+  { q: "How do they feel about injections vs. oral peptides?", opts: [
+    { icon: "💉", label: "Fine with subcutaneous injections" },
+    { icon: "💊", label: "Prefer oral / nasal only" },
+    { icon: "🤷", label: "Open to either — whatever works best" }
+  ]},
+  { q: "What is their experience level with peptides?", opts: [
+    { icon: "🔰", label: "Complete beginner — never used peptides" },
+    { icon: "📖", label: "Some knowledge but hasn't used them" },
+    { icon: "✅", label: "Has used 1–2 peptides before" },
+    { icon: "⭐", label: "Experienced user looking to optimize" }
+  ]},
+  { q: "How important is fat loss as part of their goal?", opts: [
+    { icon: "⭐", label: "Top priority" },
+    { icon: "✅", label: "Important but secondary" },
+    { icon: "🔵", label: "Minor consideration" },
+    { icon: "🚫", label: "Not a concern at all" }
+  ]},
+  { q: "Are they dealing with gut or digestive issues?", opts: [
+    { icon: "✅", label: "Yes — chronic gut issues (IBS, leaky gut, etc.)" },
+    { icon: "🟡", label: "Occasional digestive discomfort" },
+    { icon: "🚫", label: "No gut issues" }
+  ]},
+  { q: "What is their biggest lifestyle stressor?", opts: [
+    { icon: "😰", label: "Chronic stress & anxiety" },
+    { icon: "😴", label: "Poor sleep / insomnia" },
+    { icon: "🏥", label: "Recovering from illness or surgery" },
+    { icon: "🕐", label: "Overtraining / not enough recovery time" },
+    { icon: "😊", label: "Life is generally balanced" }
+  ]},
+  { q: "What is their budget for peptide therapy (monthly)?", opts: [
+    { icon: "💵", label: "Under $100/month" },
+    { icon: "💰", label: "$100–$300/month" },
+    { icon: "💎", label: "$300–$600/month" },
+    { icon: "🏆", label: "$600+/month — top priority" }
+  ]}
+];
+
+const peptideMap = {
+  muscle:  { name: "BPC-157", badge: "Healing & Recovery", desc: "Accelerates tendon, ligament, and muscle repair. Excellent for those training hard with injury risk or chronic joint issues." },
+  perf:    { name: "TB-500 (Thymosin Beta-4)", badge: "Performance", desc: "Promotes tissue repair, reduces inflammation, and supports systemic recovery — ideal for high-output athletes." },
+  aging:   { name: "Epithalon", badge: "Longevity", desc: "A telomere-lengthening peptide associated with anti-aging, improved sleep regulation, and cellular rejuvenation." },
+  injury:  { name: "BPC-157 + TB-500 Stack", badge: "Injury Protocol", desc: "The gold-standard injury healing stack. BPC-157 targets local repair while TB-500 provides systemic tissue support." },
+  sleep:   { name: "DSIP", badge: "Sleep & Recovery", desc: "Directly promotes slow-wave sleep, reduces cortisol, and supports overnight recovery and stress resilience." },
+  cogn:    { name: "Semax", badge: "Cognitive", desc: "A nootropic peptide that boosts BDNF, improves focus and mood, and has neuroprotective effects. Popular for mental performance." },
+  fat:     { name: "CJC-1295 / Ipamorelin", badge: "Body Composition", desc: "A synergistic GH-releasing stack that improves lean mass, reduces fat, and enhances recovery without significant side effects." },
+  gut:     { name: "BPC-157 (oral)", badge: "Gut Health", desc: "Oral BPC-157 is highly effective for healing the GI tract, reducing gut inflammation, and restoring intestinal integrity." },
+  stress:  { name: "Selank", badge: "Stress & Anxiety", desc: "An anxiolytic peptide that modulates GABA and reduces stress hormones. Calming without sedation — great for high-cortisol individuals." },
+  immune:  { name: "Thymosin Alpha-1 (Tα1)", badge: "Immune Support", desc: "A potent immune modulator that enhances T-cell activity, reduces inflammation, and supports immune resilience." },
+  cardio:  { name: "SS-31 (Elamipretide)", badge: "Cardiovascular", desc: "Targets mitochondrial function and protects heart tissue. Emerging research supports it for cardiovascular health and energy production." },
+  metab:   { name: "AOD-9604", badge: "Metabolic Health", desc: "A fragment of HGH that specifically targets fat metabolism without the side effects of full HGH therapy." }
+};
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+
+function render() {
+  const q = questions[current];
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('progress-fill').style.width = `${((current + 1) / questions.length) * 100}%`;
+  document.getElementById('progress-label').textContent = `${current + 1} / ${questions.length}`;
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt' + (answers[current] === i ? ' selected' : '');
+    btn.innerHTML = `<span class="opt-icon">${o.icon}</span><span>${o.label}</span>`;
+    btn.onclick = () => { answers[current] = i; render(); };
+    opts.appendChild(btn);
+  });
+
+  document.getElementById('back-btn').disabled = current === 0;
+  const nb = document.getElementById('next-btn');
+  nb.textContent = current === questions.length - 1 ? 'See Results →' : 'Next →';
+  nb.disabled = answers[current] === null;
+}
+
+function goNext() {
+  if (answers[current] === null) return;
+  if (current < questions.length - 1) { current++; render(); }
+  else showResults();
+}
+
+function goBack() {
+  if (current > 0) { current--; render(); }
+}
+
+function showResults() {
+  const recs = [];
+  const goal = answers[0];
+  if (goal === 0) recs.push(peptideMap.fat);
+  if (goal === 1) recs.push(peptideMap.perf);
+  if (goal === 2) recs.push(peptideMap.aging);
+  if (goal === 3) recs.push(peptideMap.injury);
+  if (goal === 4) recs.push(peptideMap.sleep);
+  if (goal === 5) recs.push(peptideMap.cogn);
+
+  const concern = answers[3];
+  if (concern === 0 && !recs.find(r => r.name.includes('AOD'))) recs.push(peptideMap.metab);
+  if (concern === 1 && !recs.find(r => r.name.includes('BPC'))) recs.push(peptideMap.muscle);
+  if (concern === 2) recs.push(peptideMap.cardio);
+  if (concern === 3) recs.push(peptideMap.immune);
+
+  if (answers[8] === 0) recs.push(peptideMap.stress);
+  if (answers[8] === 1 && !recs.find(r => r.name.includes('DSIP'))) recs.push(peptideMap.sleep);
+  if (answers[7] === 0 || answers[7] === 1) recs.push(peptideMap.gut);
+  if (answers[6] === 0 && !recs.find(r => r.name.includes('AOD'))) recs.push(peptideMap.metab);
+
+  const unique = recs.filter((v, i, a) => a.findIndex(t => t.name === v.name) === i).slice(0, 4);
+
+  document.getElementById('quiz-card').style.display = 'none';
+  const rc = document.getElementById('results-card');
+  rc.style.display = 'block';
+  rc.innerHTML = `
+    <div class="results-intro">
+      <h2>Your recommendations</h2>
+      <p>Based on their profile, here are the top peptide matches.</p>
+    </div>
+    ${unique.map(p => `
+      <div class="rec-card">
+        <div class="rec-top">
+          <div class="rec-name">${p.name}</div>
+          <span class="rec-badge">${p.badge}</span>
+        </div>
+        <div class="rec-desc">${p.desc}</div>
+      </div>
+    `).join('')}
+    <div class="results-footer">
+      <button class="btn-restart" onclick="restart()">↩ Start over</button>
+    </div>
+  `;
+}
+
+function restart() {
+  current = 0;
+  answers = new Array(questions.length).fill(null);
+  document.getElementById('results-card').style.display = 'none';
+  document.getElementById('quiz-card').style.display = 'block';
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
